@@ -1,12 +1,14 @@
 package com.linares.ticketflow.auth.entity;
 
 import jakarta.persistence.*;
+import lombok.Builder;
 import lombok.Data;
 import com.linares.ticketflow.auth.entity.Role;
 
 @Entity
 @Table(name = "users")
 @Data
+@Builder
 public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

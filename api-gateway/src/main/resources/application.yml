@@ -8,7 +8,7 @@ spring:
     gateway:
       discovery:
         locator:
-          enabled: true # Permite encontrar servicios vía Eureka
+          enabled: true # Permite encontrar servicios vï¿½a Eureka
       routes:
         - id: auth-service
           uri: lb://auth-service # "lb://" activa el balanceo de carga
@@ -30,5 +30,4 @@ spring:
 
 eureka:
   client:
-    service-url:
-      defaultZone: http://localhost:8761/eureka/ # URL de tu Discovery Server
+    http-client-resolver: resttemplate
