@@ -41,20 +41,24 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
-    public String login(String username, String password) {
+    public AuthResponse login(RegisterRequest request) {
         // Find user by username
-        User user = userRepository.findByUsername(username)
+        User user = userRepository.findByUsername(request.getUsername())
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
         // Check if password matches
-        if (!passwordEncoder.matches(password, user.getPassword())) {
+        if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
             throw new RuntimeException("Invalid password");
         }
 
         // Generate real JWT token
         String jwtToken = jwtService.generateToken(user.getUsername());
 
-        return jwtToken;
+        return AuthResponse.builder()
+                .token(jwtToken)
+                .username(user.getUsername())
+                .message("Login Successful")
+                .build();
         }
 
 }

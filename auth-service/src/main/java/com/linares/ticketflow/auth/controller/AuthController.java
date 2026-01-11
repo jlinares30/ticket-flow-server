@@ -21,4 +21,9 @@ public class AuthController {
     public ResponseEntity<AuthResponse> register(@RequestBody RegisterRequest user) {
         return ResponseEntity.ok(authService.register(user));
     }
+
+    @PostMapping("/login")
+    public ResponseEntity<AuthResponse> login(@RequestBody RegisterRequest request){
+        return ResponseEntity.ok(authService.login(request));
+    }
 }
