@@ -19,6 +19,8 @@ spring:
           uri: lb://ticket-service
           predicates:
             - Path=/api/v1/tickets/**
+          filters:
+            - AuthenticationFilter
 
     globalcors:
       cors-configurations:
