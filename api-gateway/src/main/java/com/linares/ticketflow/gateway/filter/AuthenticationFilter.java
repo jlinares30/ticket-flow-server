@@ -1,5 +1,7 @@
 package com.linares.ticketflow.gateway.filter;
 
+import com.linares.ticketflow.gateway.security.JwtService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cloud.gateway.filter.GatewayFilter;
 import org.springframework.cloud.gateway.filter.factory.AbstractGatewayFilterFactory;
 import org.springframework.http.HttpHeaders;
@@ -18,7 +20,8 @@ public class AuthenticationFilter extends AbstractGatewayFilterFactory<Authentic
     public static class Config {
         // You can add configuration properties here if needed
     }
-
+    @Autowired
+    private JwtService jwtService;
     @Override
     public GatewayFilter apply(Config config) {
         return (exchange, chain) -> {
@@ -34,9 +37,15 @@ public class AuthenticationFilter extends AbstractGatewayFilterFactory<Authentic
                 return onError(exchange, "Invalid authorization header format", HttpStatus.UNAUTHORIZED);
             }
 
-            // 3. Logic to validate the token would go here
-            // For now, we allow the request to pass if the header exists
-            // In a real scenario, you'd call a JwtService to verify the signature
+            String token = authHeader.substring(7);
+
+            String username = jwtService.extractUsername(token);
+
+            ServerWebExchange modifiedExchange = exchange.mutate()
+                    .request(exchange.getRequest().mutate()
+                            .header("X-User-Name", username)
+                            .build())
+                    .build();
 
             return chain.filter(exchange);
         };
