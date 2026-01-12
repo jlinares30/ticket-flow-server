@@ -1,4 +1,4 @@
-﻿package com.linares.ticketflow.gateway.filter;
+package com.linares.ticketflow.gateway.filter;
 
 import org.springframework.cloud.gateway.filter.GatewayFilter;
 import org.springframework.cloud.gateway.filter.factory.AbstractGatewayFilterFactory;

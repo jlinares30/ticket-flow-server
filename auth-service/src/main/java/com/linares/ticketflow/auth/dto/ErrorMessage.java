@@ -1,4 +1,4 @@
-﻿package com.linares.ticketflow.auth.dto;
+package com.linares.ticketflow.auth.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

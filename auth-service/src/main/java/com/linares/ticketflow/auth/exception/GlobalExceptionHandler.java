@@ -1,4 +1,4 @@
-﻿package com.linares.ticketflow.auth.exception;
+package com.linares.ticketflow.auth.exception;
 
 import com.linares.ticketflow.auth.dto.ErrorMessage;
 import org.springframework.http.HttpStatus;

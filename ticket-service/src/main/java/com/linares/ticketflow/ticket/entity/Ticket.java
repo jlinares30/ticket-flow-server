@@ -1,4 +1,4 @@
-﻿package com.linares.ticketflow.ticket.entity;
+package com.linares.ticketflow.ticket.entity;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
