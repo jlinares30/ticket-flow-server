@@ -6,6 +6,8 @@ spring:
     name: api-gateway
   cloud:
     gateway:
+      default-filters:
+        - AddRequestHeader=X-Gateway-Token, MiSecretoSuperSeguro123
       discovery:
         locator:
           enabled: true
