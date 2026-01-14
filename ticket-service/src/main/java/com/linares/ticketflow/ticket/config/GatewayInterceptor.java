@@ -1,4 +1,4 @@
-﻿package com.linares.ticketflow.ticket.config;
+package com.linares.ticketflow.ticket.config;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
