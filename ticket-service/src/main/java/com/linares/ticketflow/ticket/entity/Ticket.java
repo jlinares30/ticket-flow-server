@@ -5,7 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "tickets")
@@ -20,17 +20,35 @@ public class Ticket {
     private Long id;
 
     @Column(nullable = false)
-    private String eventName;
+    private String title; // Ej: "Mi laptop no enciende"
+
+    @Column(nullable = false, columnDefinition = "TEXT")
+    private String description; // Detalle del problema
 
     @Column(nullable = false)
-    private String description;
+    private String priority; // LOW, MEDIUM, HIGH, CRITICAL
 
     @Column(nullable = false)
-    private BigDecimal price;
+    private String status; // OPEN, IN_PROGRESS, RESOLVED, CLOSED
 
+    // Identificadores de usuario (vienen del Header X-User-Name del Gateway)
     @Column(nullable = false)
-    private Integer availableQuantity;
+    private String createdBy; // Quién reporta el error
 
-    // Field to track if the ticket is active for sale
-    private boolean active;
+    private String assignedTo; // Técnico asignado (puede ser nulo al inicio)
+
+    // Auditoría (Para saber cuánto tarda en resolverse)
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
+
+    @PrePersist
+    protected void onCreate() {
+        this.createdAt = LocalDateTime.now();
+        this.status = "OPEN"; // Todo ticket nace abierto
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        this.updatedAt = LocalDateTime.now();
+    }
 }

@@ -25,29 +25,35 @@ public class AuthenticationFilter extends AbstractGatewayFilterFactory<Authentic
     @Override
     public GatewayFilter apply(Config config) {
         return (exchange, chain) -> {
-            // 1. Check if the Authorization header is present
             if (!exchange.getRequest().getHeaders().containsKey(HttpHeaders.AUTHORIZATION)) {
                 return onError(exchange, "Missing authorization header", HttpStatus.UNAUTHORIZED);
             }
 
             String authHeader = exchange.getRequest().getHeaders().get(HttpHeaders.AUTHORIZATION).get(0);
 
-            // 2. Validate the Bearer format
             if (authHeader == null || !authHeader.startsWith("Bearer ")) {
                 return onError(exchange, "Invalid authorization header format", HttpStatus.UNAUTHORIZED);
             }
 
             String token = authHeader.substring(7);
 
-            String username = jwtService.extractUsername(token);
+            try {
+                // 1. Extraemos el usuario
+                String username = jwtService.extractUsername(token);
 
-            ServerWebExchange modifiedExchange = exchange.mutate()
-                    .request(exchange.getRequest().mutate()
-                            .header("X-User-Name", username)
-                            .build())
-                    .build();
+                // 2. Creamos el exchange modificado con el header
+                ServerWebExchange modifiedExchange = exchange.mutate()
+                        .request(exchange.getRequest().mutate()
+                                .header("X-User-Name", username)
+                                .build())
+                        .build();
 
-            return chain.filter(exchange);
+                // 3. PASAMOS EL MODIFICADO AL SIGUIENTE FILTRO
+                return chain.filter(modifiedExchange);
+
+            } catch (Exception e) {
+                return onError(exchange, "Invalid or expired token", HttpStatus.UNAUTHORIZED);
+            }
         };
     }
 
