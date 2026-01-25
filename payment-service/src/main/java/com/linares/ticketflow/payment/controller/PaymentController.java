@@ -10,6 +10,7 @@ import com.stripe.model.EventDataObjectDeserializer;
 import com.stripe.model.checkout.Session;
 import com.stripe.net.Webhook;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -25,6 +26,10 @@ public class PaymentController {
     private final PaymentService paymentService;
     private final AuthClient authClient;
 
+    @Value("${stripe.webhook.secret}")
+    private String endpointSecret;
+
+
     @PostMapping("/create-session")
     public ResponseEntity<Map<String, String>> createSession(@RequestBody PaymentRequest request) throws StripeException {
         String url = paymentService.createCheckoutSession(request);
@@ -38,8 +43,6 @@ public class PaymentController {
             @RequestBody String payload,
             @RequestHeader("Stripe-Signature") String sigHeader) {
 
-        // Esta es la llave secreta del Webhook (diferente a la Secret Key)
-        String endpointSecret = "whsec_8eefe0b518ff2818acfde60dca01eafe3f8cc706b44b5c846eb36fd7c57f8935";
 
         try {
             Event event = Webhook.constructEvent(payload, sigHeader, endpointSecret);
