@@ -2,6 +2,7 @@ package com.linares.ticketflow.auth.service.impl;
 
 import com.linares.ticketflow.auth.dto.AuthResponse;
 import com.linares.ticketflow.auth.dto.RegisterRequest;
+import com.linares.ticketflow.auth.entity.Role;
 import com.linares.ticketflow.auth.entity.User;
 import com.linares.ticketflow.auth.repository.UserRepository;
 import com.linares.ticketflow.auth.security.JwtService;
@@ -60,5 +61,16 @@ public class AuthServiceImpl implements AuthService {
                 .message("Login Successful")
                 .build();
         }
+
+    @Override
+    public void upgradeToPremium(String username) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+
+        user.setRole(Role.ROLE_PREMIUM);
+
+        userRepository.save(user);
+        System.out.println("⭐ Usuario " + username + " ahora es PREMIUM");
+    }
 
 }

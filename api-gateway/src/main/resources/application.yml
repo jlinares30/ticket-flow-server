@@ -24,6 +24,18 @@ spring:
           filters:
             - AuthenticationFilter
 
+        - id: payment-service
+          uri: lb://payment-service
+          predicates:
+            - Path=/api/v1/payments/**
+          filters:
+            - AuthenticationFilter
+
+        - id: payment-webhook
+          uri: lb://payment-service
+          predicates:
+            - Path=/api/v1/payments/webhook
+
     globalcors:
       cors-configurations:
         '[/**]':

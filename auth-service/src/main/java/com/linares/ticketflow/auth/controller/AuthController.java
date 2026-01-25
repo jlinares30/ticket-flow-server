@@ -5,10 +5,7 @@ import com.linares.ticketflow.auth.dto.RegisterRequest;
 import com.linares.ticketflow.auth.service.AuthService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -25,5 +22,12 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(@RequestBody RegisterRequest request){
         return ResponseEntity.ok(authService.login(request));
+    }
+
+    @PutMapping("/upgrade/{username}")
+    public ResponseEntity<String> upgradeUser(@PathVariable String username) {
+        // Aquí buscas al usuario en la BD y cambias su rol a 'PREMIUM'
+        // authService.upgradeToPremium(username);
+        return ResponseEntity.ok("Usuario actualizado a Premium");
     }
 }
