@@ -18,7 +18,7 @@ public class PaymentServiceImpl implements PaymentService {
     private String stripeSecretKey;
 
     @Override
-    public String createCheckoutSession(PaymentRequest request) throws StripeException {
+    public String createCheckoutSession(PaymentRequest request, String username) throws StripeException {
         Stripe.apiKey = stripeSecretKey;
 
         SessionCreateParams params = SessionCreateParams.builder()
@@ -26,6 +26,7 @@ public class PaymentServiceImpl implements PaymentService {
                 .setMode(SessionCreateParams.Mode.PAYMENT)
                 .setSuccessUrl("http://localhost:8080/success") // URL a la que vuelve tras pagar
                 .setCancelUrl("http://localhost:8080/cancel")
+                .putMetadata("username", username)
                 .addLineItem(SessionCreateParams.LineItem.builder()
                         .setQuantity(1L)
                         .setPriceData(SessionCreateParams.LineItem.PriceData.builder()

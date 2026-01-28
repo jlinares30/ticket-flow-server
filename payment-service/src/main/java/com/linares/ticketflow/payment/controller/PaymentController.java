@@ -1,6 +1,7 @@
 package com.linares.ticketflow.payment.controller;
 
 import com.linares.ticketflow.payment.client.AuthClient;
+import com.linares.ticketflow.payment.client.NotificationClient;
 import com.linares.ticketflow.payment.dto.PaymentRequest;
 import com.linares.ticketflow.payment.service.PaymentService;
 import com.stripe.exception.SignatureVerificationException;
@@ -24,15 +25,18 @@ import java.util.Map;
 public class PaymentController {
 
     private final PaymentService paymentService;
+    private final NotificationClient notificationClient;
     private final AuthClient authClient;
 
     @Value("${stripe.webhook.secret}")
     private String endpointSecret;
-
+    String internalSecret = "mi_clave_secreta_2026";
 
     @PostMapping("/create-session")
-    public ResponseEntity<Map<String, String>> createSession(@RequestBody PaymentRequest request) throws StripeException {
-        String url = paymentService.createCheckoutSession(request);
+    public ResponseEntity<Map<String, String>> createSession(
+            @RequestBody PaymentRequest request,
+            @RequestHeader("X-User-Name") String username) throws StripeException {
+        String url = paymentService.createCheckoutSession(request, username);
         Map<String, String> response = new HashMap<>();
         response.put("url", url);
         return ResponseEntity.ok(response);
@@ -64,20 +68,26 @@ public class PaymentController {
 
                     // 3. Validación y Proceso
                     if (session != null) {
+                        String username = session.getMetadata().get("username") !=null ?
+                                session.getMetadata().get("username") : "Usuario no proporcionado";
+
                         String customerEmail = session.getCustomerDetails() != null ?
                                 session.getCustomerDetails().getEmail() : "Email no proporcionado";
 
-                        authClient.upgradeUser(customerEmail); // ¡Aquí se conectan los servicios!
+                        authClient.upgradeUser(username,internalSecret ); // ¡Aquí se conectan los servicios!
+
+                        notificationClient.sendPaymentNotification(username);
 
                         System.out.println("✅ Rol de usuario actualizado en Auth Service");
-                        System.out.println("✅ PAGO CONFIRMADO: " + customerEmail);
+                        System.out.println("✅ PAGO CONFIRMADO: " + username);
                         System.out.println("💰 Monto: " + session.getAmountTotal() / 100 + " " + session.getCurrency());
                     }
 
                 } catch (Exception e) {
-                    System.err.println("❌ Error interno: " + e.getMessage());
-                    return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+                    System.err.println("❌ Error procesando webhook: " + e.getMessage());
+                    return ResponseEntity.ok("Evento recibido con error interno");
                 }
+
             }
 
             return ResponseEntity.ok("Evento recibido");

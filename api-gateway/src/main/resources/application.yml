@@ -36,6 +36,16 @@ spring:
           predicates:
             - Path=/api/v1/payments/webhook
 
+        - id: notification-service-ws
+          uri: lb:ws://notification-service
+          predicates:
+            - Path=/ws-notification/**
+
+        - id: notification-service-rest
+          uri: lb://notification-service
+          predicates:
+            - Path=/api/v1/notifications/**
+
     globalcors:
       cors-configurations:
         '[/**]':
