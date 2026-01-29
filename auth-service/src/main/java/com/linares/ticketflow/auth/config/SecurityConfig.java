@@ -17,13 +17,16 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                .csrf(AbstractHttpConfigurer::disable) // Desactivamos CSRF (usaremos JWT)
+                .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/v1/auth/**").permitAll() // Endpoints de auth son públicos
+                        // 1. Aseguramos explícitamente el PUT para el upgrade
+                        .requestMatchers(org.springframework.http.HttpMethod.PUT, "/api/v1/auth/upgrade/**").permitAll()
+                        .requestMatchers("/api/v1/auth/**").permitAll()
                         .anyRequest().authenticated()
                 )
+                // 2. Si tienes un JwtFilter, asegúrate de que se salte las rutas permitidas
                 .sessionManagement(session -> session
-                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS) // Sin estado (Stateless)
+                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 );
 
         return http.build();

@@ -2,11 +2,13 @@
 
 TicketFlow is a SaaS platform designed for ticket and event management, built on a robust and scalable microservices architecture. The system allows users to register, authenticate, purchase tickets, and manage payments through a secure integration with Stripe.
 
+*Update (Jan 2026):* The platform now offers a Premium experience with real-time notifications after payment processing.
+
 ---
 
 ## 🏗️ System Architecture
 
-The project follows a microservices architecture, where each service has a unique responsibility and communicates with others via REST APIs and Feign clients.
+The project follows a microservices architecture, where each service has a unique responsibility and communicates with others via REST APIs, Feign clients, and WebSockets.
 
 ### 🧩 Main Components
 
@@ -31,23 +33,28 @@ The project follows a microservices architecture, where each service has a uniqu
     *   Persistence: PostgreSQL (`ticket_db`).
     *   Port: `8082`
 
-5.  **Payment Service**:
-    *   Manages payment processing and subscriptions.
+5.  **Payment Service** (Updated):
+    *   Orchestrates the payment success flow.
+    *   Coordinates role updates in Auth Service and triggers alerts in Notification Service.
     *   Integration with Stripe for secure transactions.
-    *   Handles webhooks to confirm payments and update statuses.
     *   Port: `8083`
+
+6.  **Notification Service** (New):
+    *   Manages real-time communication with clients using WebSockets.
+    *   Implements the STOMP protocol for message passing.
+    *   Port: `8084`
 
 ---
 
 ## 🛠️ Technologies Used
 
-*   **Language**: Java 21
-*   **Framework**: Spring Boot 3.4.1
+*   **Core**: Java 21, Spring Boot 3.4.1
 *   **Microservices**: Spring Cloud (Eureka, Gateway, OpenFeign)
+*   **Real-Time**: Spring WebSocket & STOMP
 *   **Database**: PostgreSQL 15 (Containerized)
 *   **Payments**: Stripe Java SDK (v25.10.0)
-*   **Containers**: Docker & Docker Compose
-*   **Build Tools**: Maven
+*   **Security**: JWT, Internal Shared Secrets, Gateway Interceptors
+*   **DevOps**: Docker & Docker Compose, Maven
 
 ---
 
@@ -84,23 +91,44 @@ The project follows a microservices architecture, where each service has a uniqu
     3.  Auth Service
     4.  Ticket Service
     5.  Payment Service
+    6.  Notification Service
 
 ---
 
-## 💳 Payment Module Details (Payment Service)
+## 💳 Payment & Notification Module
 
 This module transforms the system into a SaaS model, enabling secure payments and real-time status updates.
 
-### Payment Flow
-1.  **Session Creation**: The `payment-service` generates a Stripe Checkout Session.
-2.  **User Interaction**: The customer completes the payment on Stripe's secure gateway.
-3.  **Notification (Webhook)**: Stripe notifies the `payment-service` about the payment success via a Webhook.
-4.  **State Propagation**: The `payment-service` notifies the `auth-service` via OpenFeign to update the user's role (e.g., to `ROLE_PREMIUM`).
+### Reactive Flow
+1.  **Checkout**: The user initiates payment on the Stripe gateway.
+2.  **Webhook Propagation**: Upon successful payment, Stripe notifies the `payment-service`.
+3.  **Cross-Service Update**: The `payment-service` updates the user to `PREMIUM` in the `auth-service` using a secure channel.
+4.  **Real-Time Alert**: The `notification-service` receives the order and sends an instant notification to the specific user's frontend via WebSockets.
 
-### Troubleshooting and Implemented Solutions
+---
 
-During development, the following technical challenges were faced and resolved:
+## 🛠️ Technical Challenges and Solutions
 
+### Phase 2: Integration & Real-Time (Jan 2026)
+During the final integration phase for the summer portfolio, the following critical challenges were resolved:
+
+1.  **WebSocket Handshake & CORS in Microservices**
+    *   *Issue*: `IllegalArgumentException` when using `allowCredentials(true)` with `*` origins.
+    *   *Solution*: Migrated to `setAllowedOriginPatterns("*")` and removed SockJS dependency to allow pure WebSocket connections through the API Gateway, maintaining STOMP protocol integrity.
+
+2.  **Internal Communication Security (403 Forbidden)**
+    *   *Issue*: The `auth-service` rejected requests from `payment-service` due to missing JWT token and CSRF protection.
+    *   *Solution*: Implemented a Shared Secret system (`X-Internal-Secret`) and a bypass in the JWT filter using `shouldNotFilter()`. This allows services to trust each other without requiring the Stripe webhook to possess a user token.
+
+3.  **Data Integrity and Roles (Check Constraint)**
+    *   *Issue*: Error 400 in database when attempting to assign the `PREMIUM` role.
+    *   *Solution*: Updated the table constraint (`users_role_check`) in PostgreSQL via an SQL migration to allow new SaaS subscription levels.
+
+4.  **Stripe Metadata Persistence**
+    *   *Issue*: Loss of user identifier (`username`) in the webhook return.
+    *   *Solution*: Injected custom metadata into Stripe's `SessionCreateParams` object, ensuring the backend can identify the user even in asynchronous sessions.
+
+### Phase 1: Initial Development
 1.  **Version Incompatibility (Spring Boot 4.0 vs Spring Cloud)**
     *   *Issue*: Context failures due to missing classes (`WebMvcAutoConfiguration`).
     *   *Solution*: Controlled downgrade to Spring Boot 3.4.1 and Spring Cloud 2024.0.0 to ensure stability.

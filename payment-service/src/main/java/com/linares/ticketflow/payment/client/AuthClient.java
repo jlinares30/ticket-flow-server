@@ -11,5 +11,8 @@ public interface AuthClient {
 
     @PutMapping("/api/v1/auth/upgrade/{username}")
     void upgradeUser(@PathVariable("username") String username,
-                @RequestHeader("X-Internal-Secret") String secret);
+                @RequestHeader("X-Internal-Secret") String secret,
+                     @RequestHeader("X-Gateway-Token") String gatewayToken
+
+    );
 }
