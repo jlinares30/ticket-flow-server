@@ -36,6 +36,7 @@ spring:
             - Path=/api/v1/tickets/**
           filters:
             - AuthenticationFilter
+            - AddRequestHeader=X-Gateway-Token, MiSecretoSuperSeguro123
 
         - id: payment-service
           uri: lb://payment-service
@@ -43,6 +44,7 @@ spring:
             - Path=/api/v1/payments/**
           filters:
             - AuthenticationFilter
+            - AddRequestHeader=X-Gateway-Token, MiSecretoSuperSeguro123
 
         - id: payment-webhook
           uri: lb://payment-service

@@ -32,6 +32,11 @@ public class TicketServiceImpl implements TicketService {
     }
 
     @Override
+    public List<Ticket> getTicketsByUser(String username) {
+        return ticketRepository.findByCreatedBy(username);
+    }
+
+    @Override
     @Transactional
     public Ticket assignTicket(Long ticketId, String technicianName) {
         Ticket ticket = ticketRepository.findById(ticketId)

@@ -9,4 +9,5 @@ public interface TicketService {
     Ticket assignTicket(Long ticketId, String technicianName);
     Ticket resolveTicket(Long ticketId);
     List<Ticket> getAllTickets();
+    List<Ticket> getTicketsByUser(String username);
 }

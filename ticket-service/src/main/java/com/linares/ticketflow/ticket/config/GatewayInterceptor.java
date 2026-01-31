@@ -9,10 +9,17 @@ import org.springframework.web.servlet.HandlerInterceptor;
 public class GatewayInterceptor implements HandlerInterceptor {
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
-        String gatewayToken = request.getHeader("X-Gateway-Token");
-        if ("MiSecretoSuperSeguro123".equals(gatewayToken)) {
+        String token = request.getHeader("X-Gateway-Token");
+        if (token == null) {
+            token = request.getHeader("x-gateway-token");
+        }
+
+        if ("MiSecretoSuperSeguro123".equals(token)) {
             return true;
         }
+
+        // Si llegamos aquí, imprimimos para saber por qué falló
+        System.out.println("ACCESO DENEGADO: No se recibió el token de seguridad del Gateway.");
         response.setStatus(HttpServletResponse.SC_FORBIDDEN);
         return false;
     }

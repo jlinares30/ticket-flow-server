@@ -15,7 +15,6 @@ import java.util.List;
 @RequiredArgsConstructor
 public class TicketController {
 
-    private final TicketRepository ticketRepository;
     private final TicketService ticketService;
 
 
@@ -23,7 +22,7 @@ public class TicketController {
     public ResponseEntity<List<Ticket>> getAllTickets(
             @RequestHeader(value = "X-User-Name", required = false) String username) {
         System.out.println("User: " + username);
-        return ResponseEntity.ok(ticketRepository.findAll());
+        return ResponseEntity.ok(ticketService.getTicketsByUser(username));
     }
 
     @PostMapping("/create")

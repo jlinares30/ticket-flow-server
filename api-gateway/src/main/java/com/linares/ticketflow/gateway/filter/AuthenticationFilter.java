@@ -41,10 +41,11 @@ public class AuthenticationFilter extends AbstractGatewayFilterFactory<Authentic
                 // 1. Extraemos el usuario
                 String username = jwtService.extractUsername(token);
 
-                // 2. Creamos el exchange modificado con el header
+                // 2. Creamos el exchange modificado con AMBOS headers
                 ServerWebExchange modifiedExchange = exchange.mutate()
                         .request(exchange.getRequest().mutate()
                                 .header("X-User-Name", username)
+                                .header("X-Gateway-Token", "MiSecretoSuperSeguro123")
                                 .build())
                         .build();
 
