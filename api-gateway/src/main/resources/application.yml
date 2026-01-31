@@ -12,52 +12,52 @@ spring:
     name: api-gateway
   cloud:
     gateway:
-          default-filters:
-            - AddRequestHeader=X-Gateway-Token, MiSecretoSuperSeguro123
-          discovery:
-            locator:
-              enabled: true
-          routes:
-            - id: auth-service
-              uri: lb://auth-service
-              predicates:
-                - Path=/api/v1/auth/**
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: "http://localhost:3000" # URL exacta de tu React
+            allowedMethods: "*"
+            allowedHeaders: "*"
+            allowCredentials: true
+      default-filters:
+        - AddRequestHeader=X-Gateway-Token, MiSecretoSuperSeguro123
+      discovery:
+        locator:
+          enabled: true
+      routes:
+        - id: auth-service
+          uri: lb://auth-service
+          predicates:
+            - Path=/api/v1/auth/**
 
-            - id: ticket-service
-              uri: lb://ticket-service
-              predicates:
-                - Path=/api/v1/tickets/**
-              filters:
-                - AuthenticationFilter
+        - id: ticket-service
+          uri: lb://ticket-service
+          predicates:
+            - Path=/api/v1/tickets/**
+          filters:
+            - AuthenticationFilter
 
-            - id: payment-service
-              uri: lb://payment-service
-              predicates:
-               - Path=/api/v1/payments/**
-              filters:
-               - AuthenticationFilter
+        - id: payment-service
+          uri: lb://payment-service
+          predicates:
+            - Path=/api/v1/payments/**
+          filters:
+            - AuthenticationFilter
 
-            - id: payment-webhook
-              uri: lb://payment-service
-              predicates:
-               - Path=/api/v1/payments/webhook
+        - id: payment-webhook
+          uri: lb://payment-service
+          predicates:
+            - Path=/api/v1/payments/webhook
 
-            - id: notification-service-ws
-              uri: lb:ws://notification-service
-              predicates:
-                        - Path=/ws-notification/**
+        - id: notification-service-ws
+          uri: lb:ws://notification-service
+          predicates:
+            - Path=/ws-notification/**
 
-            - id: notification-service-rest
-              uri: lb://notification-service
-              predicates:
-               - Path=/api/v1/notifications/**
-
-    globalcors:
-      cors-configurations:
-        '[/**]':
-          allowedOrigins: "http://localhost:3000"
-          allowedMethods: "*"
-          allowedHeaders: "*"
+        - id: notification-service-rest
+          uri: lb://notification-service
+          predicates:
+            - Path=/api/v1/notifications/**, /ws-notification/info/**
 
 eureka:
   instance:
