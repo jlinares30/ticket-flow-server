@@ -1,12 +1,18 @@
 server:
   port: 8081
   # address: 127.0.0.1
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
 
 spring:
   application:
     name: auth-service
   datasource:
-    url: jdbc:postgresql://localhost:5433/auth_db
+    url: jdbc:postgresql://ticketflow-db:5432/auth_db
     username: user_admin
     password: password123
   jpa:
@@ -20,4 +26,4 @@ eureka:
     prefer-ip-address: true
   client:
     service-url:
-      defaultZone: http://localhost:8761/eureka/
+      defaultZone: http://discovery-service:8761/eureka/

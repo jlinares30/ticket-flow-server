@@ -14,6 +14,8 @@ public class WebConfig implements WebMvcConfigurer {
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         // Registra el interceptor para que actúe en todas las rutas del servicio
-        registry.addInterceptor(gatewayInterceptor).addPathPatterns("/**");
+        registry.addInterceptor(gatewayInterceptor)
+                .addPathPatterns("/**")
+                .excludePathPatterns("/api/v1/auth/register", "/api/v1/auth/login");
     }
 }
