@@ -21,6 +21,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         // 1. Aseguramos explícitamente el PUT para el upgrade
                         .requestMatchers(org.springframework.http.HttpMethod.PUT, "/api/v1/auth/upgrade/**").permitAll()
+                        .requestMatchers("/api/v1/auth/profile/**").permitAll()
                         .requestMatchers("/api/v1/auth/**").permitAll()
                         .anyRequest().authenticated()
                 )

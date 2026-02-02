@@ -37,4 +37,10 @@ public class AuthController {
         authService.upgradeToPremium(username);
         return ResponseEntity.ok("Usuario actualizado a Premium");
     }
+
+    @GetMapping("/profile/{username}")
+    public ResponseEntity<?> getUserProfile(@PathVariable String username) {
+        // Busca al usuario en la BD para traer el rol real y actual
+        return ResponseEntity.ok(authService.findByUsername(username));
+    }
 }

@@ -24,8 +24,8 @@ public class PaymentServiceImpl implements PaymentService {
         SessionCreateParams params = SessionCreateParams.builder()
                 .addPaymentMethodType(SessionCreateParams.PaymentMethodType.CARD)
                 .setMode(SessionCreateParams.Mode.PAYMENT)
-                .setSuccessUrl("http://localhost:8080/success") // URL a la que vuelve tras pagar
-                .setCancelUrl("http://localhost:8080/cancel")
+                .setSuccessUrl("http://localhost:3000/payment/success")
+                .setCancelUrl("http://localhost:3000/payment/cancel")
                 .putMetadata("username", username)
                 .addLineItem(SessionCreateParams.LineItem.builder()
                         .setQuantity(1L)

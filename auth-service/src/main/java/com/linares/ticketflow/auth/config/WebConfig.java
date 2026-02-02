@@ -16,6 +16,6 @@ public class WebConfig implements WebMvcConfigurer {
         // Registra el interceptor para que actúe en todas las rutas del servicio
         registry.addInterceptor(gatewayInterceptor)
                 .addPathPatterns("/**")
-                .excludePathPatterns("/api/v1/auth/register", "/api/v1/auth/login");
+                .excludePathPatterns("/api/v1/auth/register", "/api/v1/auth/login","/api/v1/auth/profile/**");
     }
 }

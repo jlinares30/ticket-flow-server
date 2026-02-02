@@ -58,6 +58,7 @@ public class AuthServiceImpl implements AuthService {
         return AuthResponse.builder()
                 .token(jwtToken)
                 .username(user.getUsername())
+                .role(user.getRole().toString())
                 .message("Login Successful")
                 .build();
         }
@@ -66,11 +67,24 @@ public class AuthServiceImpl implements AuthService {
     public void upgradeToPremium(String username) {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
-
-        user.setRole(Role.ROLE_PREMIUM);
+        if(user.getRole().equals(Role.ROLE_CLIENT)){
+            user.setRole(Role.ROLE_CLIENT_PREMIUM);
+        }else if(user.getRole().equals(Role.ROLE_TECHNICIAN)){
+            user.setRole(Role.ROLE_TECHNICIAN_PREMIUM);
+        }
 
         userRepository.save(user);
         System.out.println("⭐ Usuario " + username + " ahora es PREMIUM");
+    }
+
+    @Override
+    public AuthResponse findByUsername(String username) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+        return AuthResponse.builder()
+                .username(user.getUsername())
+                .role(user.getRole().toString())
+                .build();
     }
 
 }
