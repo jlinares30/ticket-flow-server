@@ -4,8 +4,10 @@ import com.linares.ticketflow.ticket.entity.Ticket;
 import com.linares.ticketflow.ticket.repository.TicketRepository;
 import com.linares.ticketflow.ticket.service.TicketService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.RestTemplate;
 
 import java.util.List;
 
@@ -14,6 +16,10 @@ import java.util.List;
 public class TicketServiceImpl implements TicketService {
 
     private final TicketRepository ticketRepository;
+    private final RestTemplate restTemplate;
+
+    @Value("${NOTIFICATION_SERVICE_URL:http://localhost:8085/api/v1/notifications/send/}")
+    private String notificationBaseUrl;
 
     @Override
     @Transactional
@@ -33,7 +39,21 @@ public class TicketServiceImpl implements TicketService {
 
         ticket.setAssignedTo(technicianName);
         ticket.setStatus("IN_PROGRESS");
-        return ticketRepository.save(ticket);
+        Ticket savedTicket = ticketRepository.save(ticket);
+
+        // 2. Notificar al Cliente (Creador del ticket)
+        try {
+            String url = notificationBaseUrl + ticket.getCreatedBy();
+            String message = "📌 Tu ticket #" + ticketId + " ha sido asignado al técnico: " + technicianName;
+
+            // Enviamos la petición al microservicio de notificaciones
+            restTemplate.postForEntity(url, message, String.class);
+        } catch (Exception e) {
+            // Logueamos el error pero no bloqueamos la transacción del ticket
+            System.err.println("Error enviando notificación: " + e.getMessage());
+        }
+
+        return savedTicket;
     }
 
     @Override

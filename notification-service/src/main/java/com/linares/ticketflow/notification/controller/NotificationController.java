@@ -2,10 +2,7 @@ package com.linares.ticketflow.notification.controller;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
@@ -23,5 +20,11 @@ public class NotificationController {
     @GetMapping("/test-send/{username}")
     public void testSend(@PathVariable String username) {
         messagingTemplate.convertAndSend("/topic/payments/" + username, "Prueba manual de socket");
+    }
+
+    @PostMapping("/api/v1/notifications/send/{username}")
+    public void sendNotification(@PathVariable String username, @RequestBody String message) {
+        // Envía el mensaje dinámico al tópico del usuario
+        messagingTemplate.convertAndSend("/topic/payments/" + username, message);
     }
 }

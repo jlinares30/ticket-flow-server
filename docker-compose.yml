@@ -78,6 +78,7 @@
       - SPRING_DATASOURCE_USERNAME=user_admin
       - SPRING_DATASOURCE_PASSWORD=password123
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-service:8761/eureka/
+      - NOTIFICATION_SERVICE_URL=http://notification-service:8085/api/v1/notifications/send/
       - SPRING_PROFILES_ACTIVE=docker
     depends_on:
       postgres-db:
