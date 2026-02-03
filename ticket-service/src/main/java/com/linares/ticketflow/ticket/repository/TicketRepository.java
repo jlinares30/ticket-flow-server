@@ -13,6 +13,6 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
 
     @Override
     Optional<Ticket> findById(Long aLong);
-
+    List<Ticket> findByAssignedTo(String username);
     List<Ticket> findByCreatedBy(String username);
 }

@@ -25,6 +25,12 @@ public class Ticket {
     @Column(nullable = false, columnDefinition = "TEXT")
     private String description; // Detalle del problema
 
+    @Column(name = "private_note", columnDefinition = "TEXT")
+    private String privateNote;
+
+    @Column(columnDefinition = "TEXT")
+    private String comments;
+
     @Column(nullable = false)
     private String priority; // LOW, MEDIUM, HIGH, CRITICAL
 

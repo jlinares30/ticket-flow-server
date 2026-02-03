@@ -10,4 +10,8 @@ public interface TicketService {
     Ticket resolveTicket(Long ticketId);
     List<Ticket> getAllTickets();
     List<Ticket> getTicketsByUser(String username);
+    Ticket addPrivateNote(Long ticketId, String note, String username);
+    List<Ticket> getTicketsByTechnician(String technicianUsername);
+    Ticket assignNextPriorityTicket(String technicianUsername);
+    Ticket addComment(Long ticketId, String comment, String username);
 }
