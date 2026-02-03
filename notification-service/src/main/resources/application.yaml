@@ -10,12 +10,3 @@ management:
 spring:
   application:
     name: notification-service
-
-eureka:
-  instance:
-    prefer-ip-address: true
-  client:
-    fetch-registry: true
-    register-with-eureka: true
-    service-url:
-      defaultZone: http://discovery-service:8761/eureka/
