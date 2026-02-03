@@ -2,6 +2,7 @@ package com.linares.ticketflow.gateway.filter;
 
 import com.linares.ticketflow.gateway.security.JwtService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.gateway.filter.GatewayFilter;
 import org.springframework.cloud.gateway.filter.factory.AbstractGatewayFilterFactory;
 import org.springframework.http.HttpHeaders;
@@ -12,6 +13,9 @@ import reactor.core.publisher.Mono;
 
 @Component
 public class AuthenticationFilter extends AbstractGatewayFilterFactory<AuthenticationFilter.Config> {
+
+    @Value("${GATEWAY_TOKEN:token-por-defecto-desarrollo}")
+    private String validToken;
 
     public AuthenticationFilter() {
         super(Config.class);
@@ -28,7 +32,7 @@ public class AuthenticationFilter extends AbstractGatewayFilterFactory<Authentic
 
             String path = exchange.getRequest().getURI().getPath();
 
-            // 🟢 EXCEPCIÓN: Si es el webhook, lo dejamos pasar sin validar JWT
+            // EXCEPCIÓN: Si es el webhook, lo dejamos pasar sin validar JWT
             if (path.contains("/payments/webhook")) {
                 return chain.filter(exchange);
             }
@@ -53,7 +57,7 @@ public class AuthenticationFilter extends AbstractGatewayFilterFactory<Authentic
                 ServerWebExchange modifiedExchange = exchange.mutate()
                         .request(exchange.getRequest().mutate()
                                 .header("X-User-Name", username)
-                                .header("X-Gateway-Token", "MiSecretoSuperSeguro123")
+                                .header("X-Gateway-Token", validToken)
                                 .build())
                         .build();
 

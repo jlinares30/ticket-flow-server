@@ -15,55 +15,42 @@ spring:
       globalcors:
         cors-configurations:
           '[/**]':
-            allowedOrigins: "http://localhost:3000" # URL exacta de tu React
+            allowedOrigins: "${CORS_ALLOWED_ORIGINS:http://localhost:3000}"
             allowedMethods: "*"
             allowedHeaders: "*"
             allowCredentials: true
       default-filters:
-        - AddRequestHeader=X-Gateway-Token, MiSecretoSuperSeguro123
+        - AddRequestHeader=X-Gateway-Token, ${GATEWAY_TOKEN}
       discovery:
         locator:
           enabled: true
       routes:
         - id: auth-service
-          uri: lb://auth-service
+          uri: ${AUTH_SERVICE_URL}
           predicates:
             - Path=/api/v1/auth/**
 
         - id: ticket-service
-          uri: lb://ticket-service
+          uri: ${TICKET_SERVICE_URL}
           predicates:
             - Path=/api/v1/tickets/**
           filters:
             - AuthenticationFilter
-            - AddRequestHeader=X-Gateway-Token, MiSecretoSuperSeguro123
 
         - id: payment-service
-          uri: lb://payment-service
+          uri: ${PAYMENT_SERVICE_URL}
           predicates:
             - Path=/api/v1/payments/**
           filters:
             - AuthenticationFilter
-            - AddRequestHeader=X-Gateway-Token, MiSecretoSuperSeguro123
 
         - id: payment-webhook
-          uri: lb://payment-service
+          uri: ${PAYMENT_SERVICE_URL}
           predicates:
             - Path=/api/v1/payments/webhook
 
-        - id: notification-service-ws
-          uri: lb:ws://notification-service
+        - id: notification-service
+          uri: ${NOTIFICATION_SERVICE_URL}
           predicates:
-            - Path=/ws-notification/**
+            - Path=/api/v1/notifications/**, /ws-notification/**
 
-        - id: notification-service-rest
-          uri: lb://notification-service
-          predicates:
-            - Path=/api/v1/notifications/**, /ws-notification/info/**
-
-eureka:
-  instance:
-    prefer-ip-address: true
-  client:
-    service-url:
-      defaultZone: http://discovery-service:8761/eureka/
