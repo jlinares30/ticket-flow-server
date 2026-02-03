@@ -23,7 +23,7 @@ spring:
         - AddRequestHeader=X-Gateway-Token, ${GATEWAY_TOKEN}
       discovery:
         locator:
-          enabled: true
+          enabled: false
       routes:
         - id: auth-service
           uri: ${AUTH_SERVICE_URL}
