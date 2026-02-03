@@ -19,11 +19,13 @@ The project follows a microservices architecture, where each service has a uniqu
 2.  **API Gateway**:
     *   Single entry point for all external requests.
     *   Handles routing, load balancing, and security filters (authentication).
+    *   **CORS Management**: Centralized configuration with `DedupeResponseHeader` to prevent header duplication in complex proxy scenarios.
     *   Port: `8080`
 
 3.  **Auth Service**:
     *   Manages user registration and authentication.
     *   Issues JWT tokens for secure sessions.
+    *   **Security**: Implements `GatewayInterceptor` to ensure requests originate from the API Gateway, with specific exclusions for public endpoints (`/register`, `/login`).
     *   Persistence: PostgreSQL (`auth_db`).
     *   Port: `8081`
 
@@ -42,7 +44,14 @@ The project follows a microservices architecture, where each service has a uniqu
 6.  **Notification Service** (New):
     *   Manages real-time communication with clients using WebSockets.
     *   Implements the STOMP protocol for message passing.
+    *   **Configuration**: Uses `SockJS` fallback and `setAllowedOriginPatterns("*")` to handle WebSocket connections behind the Gateway.
     *   Port: `8084`
+
+---
+
+## 📊 Architecture Diagram
+
+*(Place your architecture diagram here)*
 
 ---
 
@@ -53,7 +62,7 @@ The project follows a microservices architecture, where each service has a uniqu
 *   **Real-Time**: Spring WebSocket & STOMP
 *   **Database**: PostgreSQL 15 (Containerized)
 *   **Payments**: Stripe Java SDK (v25.10.0)
-*   **Security**: JWT, Internal Shared Secrets, Gateway Interceptors
+*   **Security**: JWT, Internal Shared Secrets, Gateway Interceptors, CORS Deduping
 *   **DevOps**: Docker & Docker Compose, Maven
 
 ---
@@ -112,19 +121,27 @@ This module transforms the system into a SaaS model, enabling secure payments an
 ### Phase 2: Integration & Real-Time (Jan 2026)
 During the final integration phase for the summer portfolio, the following critical challenges were resolved:
 
-1.  **WebSocket Handshake & CORS in Microservices**
-    *   *Issue*: `IllegalArgumentException` when using `allowCredentials(true)` with `*` origins.
-    *   *Solution*: Migrated to `setAllowedOriginPatterns("*")` and removed SockJS dependency to allow pure WebSocket connections through the API Gateway, maintaining STOMP protocol integrity.
+1.  **CORS & Header Duplication**
+    *   *Issue*: `Access-Control-Allow-Origin` header containing multiple values due to both Gateway and downstream services adding them.
+    *   *Solution*: Implemented `DedupeResponseHeader` filter in API Gateway to sanitize response headers.
 
-2.  **Internal Communication Security (403 Forbidden)**
+2.  **WebSocket Handshake & Gateway Routing**
+    *   *Issue*: `IllegalArgumentException` when using `allowCredentials(true)` with `*` origins, and 404 errors on WebSocket endpoints.
+    *   *Solution*: Migrated to `setAllowedOriginPatterns("*")` in `NotificationService` and configured specific `lb:ws://` routing predicates in the Gateway.
+
+3.  **Internal Security Interceptors**
+    *   *Issue*: Public endpoints (`/login`, `/register`) being blocked by internal `GatewayInterceptor`.
+    *   *Solution*: Refined `WebConfig` in `AuthService` to explicitly exclude public paths from the interceptor registry.
+
+4.  **Internal Communication Security (403 Forbidden)**
     *   *Issue*: The `auth-service` rejected requests from `payment-service` due to missing JWT token and CSRF protection.
     *   *Solution*: Implemented a Shared Secret system (`X-Internal-Secret`) and a bypass in the JWT filter using `shouldNotFilter()`. This allows services to trust each other without requiring the Stripe webhook to possess a user token.
 
-3.  **Data Integrity and Roles (Check Constraint)**
+5.  **Data Integrity and Roles (Check Constraint)**
     *   *Issue*: Error 400 in database when attempting to assign the `PREMIUM` role.
     *   *Solution*: Updated the table constraint (`users_role_check`) in PostgreSQL via an SQL migration to allow new SaaS subscription levels.
 
-4.  **Stripe Metadata Persistence**
+6.  **Stripe Metadata Persistence**
     *   *Issue*: Loss of user identifier (`username`) in the webhook return.
     *   *Solution*: Injected custom metadata into Stripe's `SessionCreateParams` object, ensuring the backend can identify the user even in asynchronous sessions.
 
