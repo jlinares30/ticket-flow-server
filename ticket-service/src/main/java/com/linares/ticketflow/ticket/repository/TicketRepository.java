@@ -15,4 +15,5 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
     Optional<Ticket> findById(Long aLong);
     List<Ticket> findByAssignedTo(String username);
     List<Ticket> findByCreatedBy(String username);
+    Optional<Ticket> findFirstByStatusAndPriorityInOrderByIdAsc(String status, List<String> priorities);
 }

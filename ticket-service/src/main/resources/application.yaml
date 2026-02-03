@@ -11,9 +11,9 @@ spring:
   application:
     name: ticket-service
   datasource:
-      url: jdbc:postgresql://ticketflow-db:5432/ticket_db
-      username: user_admin
-      password: password123
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
   jpa:
     hibernate:
       ddl-auto: update
@@ -22,9 +22,6 @@ spring:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
 
-eureka:
-  instance:
-    prefer-ip-address: true
-  client:
-    service-url:
-      defaultZone: http://discovery-service:8761/eureka/
+        jdbc:
+          lob:
+            non_contextual_creation: true

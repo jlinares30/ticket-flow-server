@@ -18,7 +18,7 @@ public class TicketServiceImpl implements TicketService {
     private final TicketRepository ticketRepository;
     private final RestTemplate restTemplate;
 
-    @Value("${NOTIFICATION_SERVICE_URL:http://localhost:8085/api/v1/notifications/send/}")
+    @Value("${NOTIFICATION_SERVICE_URL:http://notification-service:8085/api/v1/notifications/send/}")
     private String notificationBaseUrl;
 
     @Override
@@ -75,10 +75,7 @@ public class TicketServiceImpl implements TicketService {
     @Transactional
     public Ticket assignNextPriorityTicket(String technicianName) {
         // Lógica Premium: Busca el ticket más antiguo que sea HIGH priority y esté OPEN
-        return ticketRepository.findAll().stream()
-                .filter(t -> "OPEN".equals(t.getStatus()))
-                .filter(t -> "HIGH".equals(t.getPriority()) || "CRITICAL".equals(t.getPriority()))
-                .findFirst()
+        return ticketRepository.findFirstByStatusAndPriorityInOrderByIdAsc("OPEN", List.of("HIGH", "CRITICAL"))
                 .map(t -> {
                     t.setAssignedTo(technicianName);
                     t.setStatus("IN_PROGRESS");
