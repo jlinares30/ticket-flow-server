@@ -16,8 +16,7 @@ stripe:
     key: ${STRIPE_API_KEY}
   webhook:
     secret: ${STRIPE_WEBHOOK_SECRET}
-
-eureka:
-  client:
-    service-url:
-      defaultZone: http://discovery-service:8761/eureka/
+  success:
+    url: ${STRIPE_SUCCESS_URL}
+  cancel:
+    url: ${STRIPE_CANCEL_URL}

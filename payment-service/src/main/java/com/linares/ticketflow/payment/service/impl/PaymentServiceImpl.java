@@ -17,6 +17,12 @@ public class PaymentServiceImpl implements PaymentService {
     @Value("${stripe.api.key}")
     private String stripeSecretKey;
 
+    @Value("${stripe.success.url:http://localhost:3000/payment/success}")
+    private String successUrl;
+
+    @Value("${stripe.cancel.url:http://localhost:3000/payment/cancel}")
+    private String cancelUrl;
+
     @Override
     public String createCheckoutSession(PaymentRequest request, String username) throws StripeException {
         Stripe.apiKey = stripeSecretKey;
@@ -24,8 +30,8 @@ public class PaymentServiceImpl implements PaymentService {
         SessionCreateParams params = SessionCreateParams.builder()
                 .addPaymentMethodType(SessionCreateParams.PaymentMethodType.CARD)
                 .setMode(SessionCreateParams.Mode.PAYMENT)
-                .setSuccessUrl("http://localhost:3000/payment/success")
-                .setCancelUrl("http://localhost:3000/payment/cancel")
+                .setSuccessUrl(successUrl)
+                .setCancelUrl(cancelUrl)
                 .putMetadata("username", username)
                 .addLineItem(SessionCreateParams.LineItem.builder()
                         .setQuantity(1L)
